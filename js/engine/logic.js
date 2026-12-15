@@ -16,7 +16,7 @@ function mkListen(seed){let s=seed*7919+13;const rnd=()=>(s=(s*1664525+101390422
 const t={size:pick(['big','small']),color:pick(['red','blue','yellow','green']),shape:pick(['round','square'])},oc=pick(['red','blue','yellow','green'].filter(c=>c!==t.color));
 const it=[Object.assign({ok:1},t),Object.assign({},t,{size:t.size==='big'?'small':'big'}),Object.assign({},t,{color:oc}),Object.assign({},t,{shape:t.shape==='round'?'square':'round'})];
 for(let i=3;i>0;i--){const j=Math.floor(rnd()*(i+1));[it[i],it[j]]=[it[j],it[i]]}
-return{say:`Can you find a ${t.size} ${t.color} ${t.shape==='round'?'ball':'box'}?`,items:it}}
+return{say:`Can you find a ${t.size} ${t.shape} ${t.color} button?`,items:it}}
 const same=(a,k)=>a.join(' ')===k.join(' ')||(k.includes('and')&&a.length===k.length&&gErr(a)===null&&a.slice().sort().join()===k.slice().sort().join());
 g.LOGIC={same,gErr,mkPool,apply,wins,solve,visible,mkListen,ADJ};
 if(typeof module!=='undefined')module.exports=g.LOGIC;

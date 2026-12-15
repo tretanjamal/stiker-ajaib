@@ -18,8 +18,10 @@ G.sfx={click:()=>G.tone(660,.06,'triangle',.15),plok:()=>G.tone(320,.14,'sine',.
 G.duck=b=>{duck=b;if(G.cur&&G.cur())G.cur().volume=b?.12:.35;if(mg)mg.gain.setTargetAtTime(b?.03:.1,ac.currentTime,.1)};
 G.startMusic=()=>{if(mt||!A())return;const n=[0,4,7,9,12,9,7,4],ch=[0,0,5,5];let i=0;mt=setInterval(()=>{if(!G.music||!G.sound||document.hidden)return;const b=ch[(i>>3)%4];G.tone(262*r(n[i%8]+b),.35,'triangle',.5,0,0,mg);if(i%8===0)G.tone(131*r(b),.9,'sine',.5,0,0,mg);i++},300)};
 G.say=t=>(location.search.includes('test=1')||!G.sound)?Promise.resolve():new Promise(res=>{let done=false;const fin=()=>{if(!done){done=true;G.duck(0);res()}};try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.9;u.pitch=1.1;u.onend=u.onerror=fin;G.duck(1);speechSynthesis.speak(u);setTimeout(fin,5000)}catch(e){fin()}});
+/* Ada suara bahasa Inggris? Bila tidak, soal radio ditampilkan juga sebagai teks. */
+G.canSpeak=()=>{try{return G.sound&&speechSynthesis.getVoices().some(v=>/^en/i.test(v.lang))}catch(e){return false}};G.canSpeak();G.hush=()=>{try{speechSynthesis.cancel()}catch(e){}};
 G.setSound=on=>{G.sound=on;if(master&&ac)master.gain.setTargetAtTime(on?1:0,ac.currentTime,.02);if(!on){try{speechSynthesis.cancel()}catch(e){}}G.musicToggle&&G.musicToggle();G.pref.set()};
-G.save={get(){try{return JSON.parse(localStorage.getItem('stikersifat')||'{}')}catch(e){return{}}},set(o){try{localStorage.setItem('stikersifat',JSON.stringify(o))}catch(e){}}};
+G.save={get(){try{return JSON.parse(localStorage.getItem('stikersifat-v7')||'{}')}catch(e){return{}}},set(o){try{localStorage.setItem('stikersifat-v7',JSON.stringify(o))}catch(e){}}};
 function fit(){const k=Math.min(innerWidth/1280,innerHeight/720);G.k=k;$('#stage').style.transform='translate(-50%,-50%) scale('+k+')'}
 addEventListener('resize',fit);fit();
 document.addEventListener('visibilitychange',()=>{if(document.hidden){G.cur&&G.cur()&&G.cur().pause();try{ac&&ac.suspend();speechSynthesis.cancel()}catch(e){}}else{G.resume();if(ac)ac.resume()}});
