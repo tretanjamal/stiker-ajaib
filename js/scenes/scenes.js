@@ -1,8 +1,9 @@
 (function(){'use strict';
 const $=s=>document.querySelector(s),st=$('#stage'),RM=RUANGAN,WD=WORDS,LG=LOGIC,E=G.ease,PAL=[['#FFF4DC','#FFE3A8','#FF9A8B'],['#DFF6FF','#BDEBFF','#7FE0B0'],['#EAF7FF','#CFEAFB','#B8D8F0'],['#4A3A8A','#3C2F73','#2B2358']],COL={red:'#E8433F',blue:'#4FB3FF',yellow:'#FFC93C',green:'#3DDBB0'};
-let Q={},P=0;const SV=Object.assign({done:{},err:{},date:''},G.save.get());SV.done=SV.done||{};SV.err=SV.err||{};const NODES=MISI,TOT=NODES.length,MAXS=TOT*3,SLOT=[...Array(PER).keys()],isi=(s,o)=>s.replace(/\{(\w+)\}/g,(_,k)=>o[k]);
+let Q={},P=0;const SV=Object.assign({done:{},err:{},date:''},G.save.get());const obj=o=>o&&typeof o==='object'&&!Array.isArray(o)?o:{},num=v=>Number.isFinite(v)&&v>0?Math.floor(v):0;/* data simpanan rusak tidak boleh menghentikan gim */
+SV.done=obj(SV.done);SV.err=obj(SV.err);for(const k in SV.done){const d=SV.done[k];if(d&&typeof d==='object')SV.done[k]={w:num(d.w),h:num(d.h)};else delete SV.done[k]}if(!/^\d{4}-\d\d-\d\d$/.test(SV.date))SV.date='';const NODES=MISI,TOT=NODES.length,MAXS=TOT*3,SLOT=[...Array(PER).keys()],isi=(s,o)=>s.replace(/\{(\w+)\}/g,(_,k)=>o[k]);
 const TEST=location.search.includes('test=1');
-const go=fn=>{G.hush();st.classList.add('fade');setTimeout(()=>{fn();st.classList.remove('fade')},G.reduced?1:220)};
+const go=fn=>{clearInterval(Q.iv);G.halt();G.hush();Q={phase:'pindah'};st.classList.add('fade');setTimeout(()=>{fn();st.classList.remove('fade')},G.reduced?1:220)};
 const btn=(id,cls,h,css)=>`<button id="${id}" class="btn ${cls}" style="${css||''}">${h}</button>`;
 const sndB=(x,y)=>`<button id="snd" class="ib tool${G.sound?'':' off'}" style="left:${x}px;top:${y}px" aria-label="${S.suara}" aria-pressed="${G.sound}">${G.sound?ICON.spkOn():ICON.spkOff()}</button>`;
 const gearAt=(x,y)=>`<button id="gear" class="ib tool" style="left:${x}px;top:${y}px" aria-label="${S.opsi}">${ICON.gear(40)}</button>`;
@@ -64,8 +65,8 @@ function drawC(){const used=new Set(Q.slots);$('#sl').innerHTML=Q.slots.map((c,k
 $('#pl').innerHTML=Q.cards.map((w,j)=>used.has(j)?'':`<button class="card" data-j="${j}">${w}</button>`).join('');
 document.querySelectorAll('#pl .card').forEach(b=>b.onclick=()=>{const k=Q.slots.indexOf(null);if(k<0||Q.busy)return;Q.slots[k]=+b.dataset.j;G.sfx.click();G.say(Q.cards[+b.dataset.j]);drawC();if(!Q.slots.includes(null))setTimeout(check,500)});
 document.querySelectorAll('#sl .slot').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;if(Q.lock[k]||Q.slots[k]===null||Q.busy)return;G.sfx.click();Q.slots[k]=null;drawC()})}
-async function check(){if(Q.busy)return;const key=Q.key,ans=Q.slots.map(j=>Q.cards[j]);
-if(LG.same(ans,key)){Q.busy=true;Q.lock=Q.lock.map(()=>true);drawC();G.sfx.ok();face('nara','h');await G.say(Q.R.desc);await G.wait(500);Q.busy=false;complete({w:Q.wrong,h:Q.hints});return}
+async function check(){if(Q.busy||Q.phase!=='describe')return;const q=Q,key=Q.key,ans=Q.slots.map(j=>Q.cards[j]);
+if(LG.same(ans,key)){Q.busy=true;record({w:Q.wrong,h:Q.hints});Q.lock=Q.lock.map(()=>true);drawC();G.sfx.ok();face('nara','h');await G.say(Q.R.desc);if(Q!==q)return;await G.wait(500);advance();return}
 const bad=ans.map((w,k)=>w!==key[k]),fb=bad.indexOf(true),code=LG.gErr(ans)||'coba';Q.tries++;SV.err[code]=(SV.err[code]||0)+1;G.save.set(SV);G.sfx.no();face('nara','c');document.querySelectorAll('#sl .slot').forEach((b,k)=>bad[k]&&b.classList.add('shake'));
 const kal=key[0]==='The',sf=key.find(w=>WD[w]);
 let m={s:[S.fbS,isi(S.fbS2,{x:sf})],art:[S.fbAn,isi(S.fbAn2,{x:key[0]+' '+key[1]})],urut:kal?[isi(S.fbUrutK,Q.R),S.fbDengar]:[S.fbUrut,S.fbUrut2],cop:[S.fbCop,S.fbCop2],ord:[S.fbOrd,S.fbOrd2]}[code]||[S.fbCoba,S.fbDengar];bad.forEach((x,k)=>{if(x)Q.slots[k]=null;else Q.lock[k]=true});
@@ -75,7 +76,7 @@ await G.wait(450);instr(m[0],m[1]);drawC();if(Q.tries>=2||m[1]===S.fbDengar)G.sa
 function listen(l){st.lang='en';clearInterval(Q.iv);const q=LG.mkListen(SEED_RADIO[l]),a=Math.floor(P/PER);Q={phase:'listen',q,w:0,pl:0};
 st.innerHTML=`<svg class="bg" viewBox="0 0 1280 720">${ART.room(80,560,720,PAL[a],ASSETS.bg[a])}<g transform="translate(150 410)">${ART.nara('nara')}</g></svg>${topBar(S.areas[a]+' · '+S.misi+' '+(P+1)+'/'+TOT+' · '+S.radio)}${instrB}<div id="shelf">${q.items.map((t,j)=>{const z=t.size==='big'?140:72,f=COL[t.color],sh=t.shape==='round'?`<circle cx="110" cy="130" r="${z/2}" class="o" fill="${f}"/>`:`<rect x="${110-z/2}" y="${130-z/2}" width="${z}" height="${z}" rx="${z*.14}" class="o" fill="${f}"/>`,hl=[[-1,-1],[1,-1],[-1,1],[1,1]].map(([x,y])=>`<circle cx="${110+x*z*.13}" cy="${130+y*z*.13}" r="${z*.06}" fill="#2B2A4C"/>`).join('');return `<button class="itm" style="left:${300+j*230}px" data-j="${j}" ${TEST&&t.ok?'data-ok="1"':''} aria-label="${t.size} ${t.shape} ${t.color} button"><svg width="220" height="240" viewBox="0 0 220 240" style="position:static">${sh}${hl}</svg></button>`}).join('')}</div>`;
 bind0();G.play('musik-a'+(a+1));if(G.canSpeak()){instr(S.simak,S.simak2);G.say(q.say)}else instr(S.simak2,q.say);
-document.querySelectorAll('.itm').forEach(b=>b.onclick=async()=>{if(Q.busy)return;const t=q.items[+b.dataset.j];G.sfx.click();if(t.ok){Q.busy=true;G.sfx.ok();face('nara','h');b.style.background='#3DDBB0';await G.wait(900);complete({w:Q.w,h:0})}else{Q.w++;G.sfx.no();face('nara','c');b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');Q.w===1?instr(S.simakSalah,S.simakSalah2):instr(S.simak2,q.say);G.say(q.say)}})}
+document.querySelectorAll('.itm').forEach(b=>b.onclick=async()=>{if(Q.busy)return;const t=q.items[+b.dataset.j];G.sfx.click();if(t.ok){Q.busy=true;record({w:Q.w,h:0});G.sfx.ok();face('nara','h');b.style.background='#3DDBB0';await G.wait(900);advance()}else{Q.w++;G.sfx.no();face('nara','c');b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');Q.w===1?instr(S.simakSalah,S.simakSalah2):instr(S.simak2,q.say);G.say(q.say)}})}
 function bind0(){$('#gear').onclick=()=>{G.sfx.click();gear()};$('#back').onclick=()=>{G.sfx.click();go(()=>map())};$('#spk').onclick=()=>{G.sfx.click();if(++Q.pl>=2||!G.canSpeak())instr(S.simak2,Q.q.say);G.say(Q.q.say)}}
 
 const nDone=()=>NODES.filter((_,i)=>SV.done[i]).length,allDone=()=>nDone()===NODES.length,nextN=()=>NODES.findIndex((_,i)=>!SV.done[i]),opn=n=>n===0||!!SV.done[n-1];
@@ -86,7 +87,9 @@ const stars=d=>[1,2,3].map(i=>STAR(i<=Math.max(1,3-d.w))).join('');
 function tot(){const ds=NODES.map((n,i)=>[n,SV.done[i]]).filter(x=>x[1]),rs=ds.filter(x=>x[0].r!==undefined);const kata=[...new Set(ds.flatMap(([m])=>m.r!==undefined?Object.keys(RM[m.r].fx):LG.mkListen(SEED_RADIO[m.l]).say.split(' ').filter(x=>WD[x])))];/* kata sifat yang ditemui di misi yang sudah selesai */
 return{kata,n:ds.reduce((a,x)=>a+Math.max(1,3-x[1].w),0),w:rs.reduce((a,x)=>a+x[1].w,0),h:rs.reduce((a,x)=>a+x[1].h,0),li:NODES.reduce((a,x,i)=>a+(x.l!==undefined&&SV.done[i]?SV.done[i].w:0),0)}}
 function start(n){P=n;go(node)}
-function complete(d){clearInterval(Q.iv);SV.done[P]=d;if(allDone()&&!SV.date)SV.date=new Date().toISOString().slice(0,10);G.save.set(SV);go(()=>{const nx=nextN();nx<0?result():map(Math.floor(nx/PER))})}
+/* Simpan begitu jawaban benar; main ulang tidak menurunkan bintang. */
+function record(d){const o=SV.done[P];if(!o||d.w<=o.w)SV.done[P]=d;if(allDone()&&!SV.date){const t=new Date();SV.date=[t.getFullYear(),t.getMonth()+1,t.getDate()].map(x=>String(x).padStart(2,'0')).join('-')}G.save.set(SV)}
+function advance(){go(()=>{const nx=nextN();nx<0?result():map(Math.floor(nx/PER))})}
 const PIN=[[248,621],[717,557],[403,288],[880,272]];
 function map(a){st.lang='en';clearInterval(Q.iv);Q={phase:'map'};G.play('musik-judul');const nx=nextN(),all=nx<0;
 st.innerHTML=`<svg class="bg" viewBox="0 0 1280 720"><rect width="1280" height="720" fill="#FFF4DC"/><image href="${ASSETS.img('peta-dunia')}" width="1280" height="720" preserveAspectRatio="none"/></svg>${topBar(S.peta)}`+PIN.map(([x,y],k)=>{const c=SLOT.filter(q=>SV.done[k*PER+q]).length,lk=!opn(k*PER),cur=!all&&Math.floor(nx/PER)===k;return `<button class="pin ${lk?'lk':''} ${cur?'cur':''} ${c===PER?'dn':''}" data-a="${k}" style="left:${x-44}px;top:${y-44}px" aria-label="${S.areas[k]}">${lk?LOCK:k+1}</button><div class="plab" style="left:${x-140}px;top:${y+50}px">${S.areas[k]} · ${c}/${PER}</div>`}).join('')+`<button class="pin ${all?'cur':'lk'}" id="chest" style="left:1111px;top:116px" aria-label="${S.sertifikat}">${all?STAR(1):LOCK}</button>`+btn('cont','go',all?S.lihatSert:S.lanjut.replace('{n}',nx+1),'left:880px;top:622px;width:360px');

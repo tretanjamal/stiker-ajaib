@@ -8,7 +8,10 @@ if(G.reduced)document.body.classList.add('red');
 const live=new Set();let last=0;
 function loop(ts){const dt=Math.min(50,ts-(last||ts));last=ts;live.forEach(a=>{a.t+=dt;const k=Math.min(1,a.t/a.d);a.f(a.e(k),k);if(k>=1){live.delete(a);a.r()}});requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
-G.tween=(d,f,e=ease.io)=>new Promise(r=>{if(G.reduced)d=Math.max(1,d*.15);live.add({t:0,d,f,e,r})});
+/* keep=true: tetap berjalan walau layar berganti (mis. memudarkan musik). */
+G.tween=(d,f,e=ease.io,keep=false)=>new Promise(r=>{if(G.reduced)d=Math.max(1,d*.15);live.add({t:0,d,f,e,r,keep})});
+/* Hentikan animasi layar lama saat pindah layar; kelanjutannya (await) tidak pernah dijalankan. */
+G.halt=()=>live.forEach(a=>{if(!a.keep)live.delete(a)});
 G.wait=d=>G.tween(d,()=>{},ease.lin);
 let ac,master,mg,mt,au=null,want='',duck=0;
 function A(){if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.connect(ac.destination);mg=ac.createGain();mg.gain.value=.1;mg.connect(master);master.gain.value=G.sound?1:0}catch(e){}}if(ac&&ac.state==='suspended')ac.resume();return ac}
@@ -22,13 +25,14 @@ G.say=t=>(location.search.includes('test=1')||!G.sound)?Promise.resolve():new Pr
 G.canSpeak=()=>{try{return G.sound&&speechSynthesis.getVoices().some(v=>/^en/i.test(v.lang))}catch(e){return false}};G.canSpeak();G.hush=()=>{try{speechSynthesis.cancel()}catch(e){}};
 G.setSound=on=>{G.sound=on;if(master&&ac)master.gain.setTargetAtTime(on?1:0,ac.currentTime,.02);if(!on){try{speechSynthesis.cancel()}catch(e){}}G.musicToggle&&G.musicToggle();G.pref.set()};
 G.save={get(){try{return JSON.parse(localStorage.getItem('stikersifat-v7')||'{}')}catch(e){return{}}},set(o){try{localStorage.setItem('stikersifat-v7',JSON.stringify(o))}catch(e){}}};
-function fit(){const k=Math.min(innerWidth/1280,innerHeight/720);G.k=k;$('#stage').style.transform='translate(-50%,-50%) scale('+k+')'}
-addEventListener('resize',fit);fit();
+/* Pakai clientWidth/Height: di HP innerWidth ikut membesar oleh panggung 1280 px yang belum diskalakan. */
+function fit(){const h=document.documentElement,k=Math.min(h.clientWidth/1280,h.clientHeight/720);G.k=k;$('#stage').style.transform='translate(-50%,-50%) scale('+k+')'}
+addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,250));if(window.ResizeObserver)new ResizeObserver(fit).observe(document.documentElement);fit();
 document.addEventListener('visibilitychange',()=>{if(document.hidden){G.cur&&G.cur()&&G.cur().pause();try{ac&&ac.suspend();speechSynthesis.cancel()}catch(e){}}else{G.resume();if(ac)ac.resume()}});
 })();
 
 (function(){const G=window.G;let au=null,want='';const vol=()=>.35;
-G.cur=()=>au;G.play=(name,loop=true)=>{want=name+(loop?'':'!');if(au&&au.dataset.n===name){G.resume();return}const old=au;if(old){const v=old.volume;G.tween(500,k=>{old.volume=Math.max(0,v*(1-k))},G.ease.lin).then(()=>old.pause())}
+G.cur=()=>au;G.play=(name,loop=true)=>{want=name+(loop?'':'!');if(au&&au.dataset.n===name){G.resume();return}const old=au;if(old){const v=old.volume;G.tween(500,k=>{old.volume=Math.max(0,v*(1-k))},G.ease.lin,true).then(()=>old.pause())}
 au=new Audio(ASSETS.mus(name));const a=au;a.dataset.n=name;a.loop=loop;a.volume=0;a.onerror=()=>{if(au===a){au=null;G.startMusic()}};if(G.music&&G.sound)a.play().then(()=>{a.volume=vol()}).catch(()=>{})};
 G.resume=()=>{if(au&&au.paused&&G.music&&G.sound)au.play().then(()=>{au.volume=vol()}).catch(()=>{})};G.musicToggle=()=>{if(!au)return;if(G.music&&G.sound)G.resume();else au.pause()};
 addEventListener('pointerdown',()=>G.resume(),true)})();

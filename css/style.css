@@ -4,8 +4,9 @@
 @font-face{font-family:Nunito;src:url(../assets/fonts/Nunito-Black.ttf) format("truetype");font-weight:800 900;font-display:swap}
 *{box-sizing:border-box;margin:0}
 html,body{height:100%;background:#2B2A4C;overflow:hidden;font-family:Nunito,"Trebuchet MS",Verdana,sans-serif;font-weight:800;color:#2B2A4C;user-select:none;-webkit-user-select:none;touch-action:none}
+body{position:fixed;inset:0;width:100%}
 #stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform-origin:50% 50%;background:#FFF4DC;overflow:hidden;transition:opacity .2s}
-#stage.fade{opacity:0}
+#stage.fade{opacity:0;pointer-events:none}
 .bg{position:absolute;left:0;top:0;width:1280px;height:720px}
 svg text{font-family:Fredoka,"Trebuchet MS",Verdana,sans-serif;font-weight:900}
 .t{paint-order:stroke;stroke:#2B2A4C;stroke-linejoin:round}
@@ -77,7 +78,7 @@ svg .o{stroke:#2B2A4C;stroke-width:6;stroke-linejoin:round}
 .c9{display:flex;gap:300px;margin-top:6px;font-size:22px;line-height:28px;text-align:center}.sg{min-width:300px}.sl{border-bottom:4px solid #2B2A4C;height:26px;margin-bottom:4px}
 .bar{position:absolute;left:0;top:646px;width:1280px;display:flex;gap:20px;justify-content:center}
 @page{size:A4 landscape;margin:0}
-@media print{html,body{background:#fff!important;overflow:visible!important}#stage{position:absolute!important;left:0!important;top:0!important;transform:scale(.87)!important;transform-origin:0 0!important;height:640px!important;overflow:visible}#rot,.noprint{display:none!important}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+@media print{html,body{background:#fff!important;overflow:visible!important;position:static!important;width:1122px!important;height:792px!important}#stage{position:absolute!important;left:0!important;top:0!important;transform:none!important;width:1122px!important;height:792px!important;overflow:hidden!important}#cert{left:4px;top:119px;transform:scale(.87);transform-origin:0 0}#rot,.noprint{display:none!important}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 .pol2{width:300px;height:277px}
 .mbox{width:1220px;max-height:696px;padding:16px 34px;line-height:29px;gap:4px}.mbox h2{line-height:44px}.mbox p{margin-bottom:4px}
 
