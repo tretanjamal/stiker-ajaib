@@ -16,7 +16,7 @@ Gambar dibuat dengan ChatGPT memakai prompt di docs/ASET-PROMPT.md (gaya induk +
 - assets/img/medali-sertifikat: ChatGPT (13 November 2026, prompt bagian 3), dipakai di sertifikat.
 - Key art untuk thumbnail (tidak ikut zip); judul ditambahkan manual.
 
-Musik (instrumental) dibuat kreator dengan generator musik AI memakai prompt di docs/ASET-PROMPT.md bagian B; dikonversi ke mp3 mono 64 kbps dengan fade masuk/keluar: assets/audio/musik-judul, musik-a1..a4, musik-hasil. (Nama alat dan tanggal tiap lagu: ISI SEBELUM PUBLIKASI.)
+Musik (instrumental) dibuat kreator dengan Suno (generator musik AI) memakai prompt di docs/ASET-PROMPT.md bagian B; dikonversi ke mp3 mono 64 kbps dengan fade masuk/keluar: assets/audio/musik-judul, musik-a1..a4, musik-hasil. Alat: Suno, 11 November 2026.
 
 ## Font (dibundel, lisensi SIL Open Font License 1.1)
 - Fredoka (The Fredoka Project Authors): assets/fonts/fredoka-latin-600/700-normal.woff2, lisensi assets/fonts/OFL-Fredoka.txt
