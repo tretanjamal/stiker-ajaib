@@ -162,3 +162,6 @@ svg .o{stroke:#2B2A4C;stroke-width:6;stroke-linejoin:round}
 .rfj{margin-top:6px;flex:none}.rfj .rfk{display:inline;margin-right:10px}.rfa{gap:6px}.rfc{font-size:20px;line-height:26px;padding:8px 14px}.rfa{font-size:20px;line-height:25px}
 
 .wspin{animation:wspin 2.4s linear infinite}@keyframes wspin{to{transform:rotate(360deg)}}
+
+/* kartu pengembang: situs dan CV (teks saja, tanpa tautan keluar) */
+.dws{display:flex;gap:10px;margin-top:8px}.dws p{background:#fff;border:3px solid #2B2A4C;border-radius:16px;padding:2px 10px;font-size:20px;line-height:28px;white-space:nowrap}.dws b{color:#E0356A;margin-right:2px}
